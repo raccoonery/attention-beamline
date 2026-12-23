@@ -16,6 +16,10 @@ app_file: index.html
 
 Open `index.html` locally, too. No build, model download, account or API. Turn A from +90° to −90° to reverse its phase response without changing any attention weights.
 
+## Are we attenuating the peaks?
+
+Scroll down the page and there's the same head on an X-ray detector, counted one photon at a time. A sheet of foil lets through e to the minus its thickness, and a head weighs each key by e to its score, so a score is foil you've taken away. Each peak's share of the counts is its attention. Put foil on key A and the attention moves. Put 32 dull sheets in front of everything and the counts fall to a fifth, and the attention doesn't move at all, because adding the same number to every score never changes a softmax.
+
 ## Reproduce it
 
 From this directory, in a Python environment with NumPy:
