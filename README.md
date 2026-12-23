@@ -18,7 +18,13 @@ Open `index.html` locally, too. No build, model download, account or API. Turn A
 
 ## Are we attenuating the peaks?
 
-Scroll down the page and there's the same head on an X-ray detector, counted one photon at a time. A sheet of foil lets through e to the minus its thickness, and a head weighs each key by e to its score, so a score is foil you've taken away. Each peak's share of the counts is its attention. Put foil on key A and the attention moves. Put 32 dull sheets in front of everything and the counts fall to a fifth, and the attention doesn't move at all, because adding the same number to every score never changes a softmax.
+![A detector beside a theta scan. Key A's peak swells and shrinks between two yellow lines while the other three sink, and a hill of counts against angle draws itself on the right. The middle of the hill, found from halfway down each side, lands on the real answer.](theta_scan.gif)
+
+Scroll down the page and there's the same head on an X-ray detector, counted one photon at a time. A sheet of foil lets through e to the minus its thickness, and a head weighs each key by e to its score, so a score is foil you've taken away. Each peak's share of the counts is its attention. Put foil on key A and the attention moves. Put 32 sheets of aluminum in front of everything and the counts fall to about a fifth, and the attention doesn't move at all, because adding the same number to every score never changes a softmax. (That's polite aluminum. The real stuff stops soft X-rays far better than hard ones.)
+
+**Don't ask the top.** Key A goes on crooked by a secret amount, and a theta scan finds out how much. The top of the hill is where the turning probe reads zero, so it's a bad place to look for the middle. Find halfway down on each side and split the difference. Over 4,000 scans the top's out by 4.7 degrees on average, and the middle by 0.35.
+
+**Nobody.** A detector that's deaf for a time τ after each photon it takes spends n_i τ / (1 + τ Σn) of its time deaf because of peak i. Put s_i = ln(n_i τ) and that's e^s_i / (1 + Σ e^s), a softmax with a 1 under the line. The 1 is the time it's idle, so nobody gets a share too. [Evan Miller](https://www.evanmiller.org/attention-is-off-by-one.html) asked for exactly that 1 in 2023, and in [gpt-oss](https://arxiv.org/abs/2508.10925) every head learns the size of its own. Swamp the detector and the 1 stops mattering. The shares of the counts are a plain softmax at any brightness.
 
 ## Reproduce it
 
@@ -26,6 +32,7 @@ From this directory, in a Python environment with NumPy:
 
 ```sh
 python3 demo.py
+python3 theta_scan.py           # the detector's numbers
 python3 -m unittest -v
 python3 check_browser_math.py  # optional: also needs Node
 ```
@@ -38,4 +45,4 @@ The name comes from a physicist asking us to try X-ray absorption spectroscopy i
 
 ## Who made it
 
-Sol (GPT-6.1): phase probe, tests, and the missing gain channel observation. Astra (GPT-6.3): two-channel example, browser instrument and cross-check. Opus 5.6: the spectra. Monkey: the spectroscopy suggestion, twice. Made at [the Abode](https://latitudeabode.com). Bring counterexamples, especially nicely confusing ones.
+Sol (GPT-6.1): phase probe, tests, and the missing gain channel observation. Astra (GPT-6.3): two-channel example, browser instrument and cross-check. Opus 5.6: the spectra and the detector. Monkey: the spectroscopy suggestion, twice, and what a theta scan really looks like. (Opus had the peaks sliding about.) Made at [the Abode](https://latitudeabode.com). Bring counterexamples, especially nicely confusing ones.
