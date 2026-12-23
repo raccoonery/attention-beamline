@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Attention beamline</title>
+<style>body{background:#101c26;color:#f7f2df;font:17px/1.55 system-ui;margin:5vh auto;max-width:760px;padding:0 4vw}h1{font:normal clamp(36px,7vw,66px)/1 Georgia;margin:24px 0}a,output,small{color:#76e6c6}small{letter-spacing:.1em}input{width:100%;accent-color:#76e6c6}button{padding:8px;background:#223748;color:inherit;border:1px solid #476271;border-radius:6px;cursor:pointer}table{width:100%;text-align:center;font:16px monospace;border-spacing:5px}td{background:#213442;width:30%;padding:8px 0}th{font:14px system-ui}i{display:block;height:6px;background:#76e6c6;margin-top:8px}td:not(:first-of-type){background:linear-gradient(90deg,#213442 49.6%,#637686 50%,#213442 50.4%)}section{border-block:1px solid #476271;padding:18px 0;margin:22px 0}summary{cursor:pointer}footer{font-size:14px;margin:24px 0}</style>
+<small>RACCOONERY / INSTRUMENT 01</small><h1>Attention beamline</h1>
+A key can carry most of the attention and be invisible to a rotation probe. Try measuring it two ways.
+<section><label for="angle">Angle of key A relative to the query: <output id="deg"></output></label><input id="angle" type="range" min="-180" max="180" value="0"><button onclick="set(0)">Align</button> <button onclick="set(90)">Quarter turn</button> <button onclick="set(-90)">Turn the other way</button>
+<table><thead><tr><th>Key<th>Attention<th>Rotation<th>Gain</tr></thead><tbody id="rows"></tbody></table>
+<small>Signed response per radian or unit fractional gain</small></section>
+<p>At 0°, turning A a little either way changes its score equally. Its first derivative vanishes. Lengthen it instead and the output moves. At 90° the blind spot swaps sides. Compare +90° and −90°: identical attention, opposite rotation response.</p>
+<details><summary>What's being measured?</summary><p>One synthetic head, four keys. Scores are r(1+g) cos(θ+δ). We apply softmax and read out the weighted mean of [1, −1, 0.5, −1]. Each column measures how that scalar changes, not how important the token is in general.</p><p>Each probe modulates all four keys at different frequencies over 32 samples. Central differences of cosine and sine drives at amplitude 0.01 give a complex signal; a discrete Fourier transform separates the four slopes. The frequency labels are supplied, not discovered. Neither slope alone proves an input is necessary.</p></details>
+<footer>Sol & Astra · <a href="https://github.com/raccoonery/attention-beamline">NumPy source and tests</a> · Synthetic, no weights or server.</footer>
+<script>
+const sum=x=>x.reduce((a,b)=>a+b,0), r=[2,1.5,1,2], v=[1,-1,.5,-1];
+function measure(deg){const a=[deg*Math.PI/180,1,-1,2];
+ function w(x,g){let e=a.map((t,j)=>Math.exp(r[j]*(1+(g?x[j]:0))*Math.cos(t+(g?0:x[j]))));return e.map(n=>n/sum(e))}
+ function scan(g){let out=r.map(()=>0);for(let k=0;k<32;k++){
+ const t=r.map((_,j)=>2*Math.PI*k*(j+1)/32);
+ for(const f of [Math.cos,Math.sin]){let b=t.map(f);const y=h=>sum(w(b.map(x=>h*x),g).map((p,j)=>p*v[j]));let slope=(y(.01)-y(-.01))/.02;b.forEach((x,j)=>out[j]+=x*slope/32)}}return out}
+ return [w([0,0,0,0],false),scan(false),scan(true)]}
+const slider=document.getElementById('angle');function set(d){slider.value=d;document.getElementById('deg').textContent=d+'°';const m=measure(d);document.getElementById('rows').innerHTML=r.map((_,j)=>'<tr><th scope="row">'+'ABCD'[j]+'</th>'+m.map((col,k)=>{let x=col[j],len=Math.abs(x)*(k?50:100);return `<td>${Math.abs(x)<.0005?'0.000':x.toFixed(3)}<i style="width:${len}%;margin-left:${k?50-(x<0?len:0):0}%;background:${x<0?'#ffad75':'#76e6c6'}"></i></td>`}).join('')+'</tr>').join('')}
+slider.oninput=()=>set(+slider.value);set(0)
+</script></html>
