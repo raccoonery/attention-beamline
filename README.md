@@ -41,7 +41,7 @@ One synthetic 2D softmax head, fixed query (1,0), scalar values. At zero drive, 
 
 The instrument estimates the slopes without using those derivatives. Supply a batched function from perturbations to one scalar per row to `phase_probe.scan`. At N evenly spaced points on a circle it drives all sites together, each at an assigned integer frequency, using ±cosine and ±sine. Combine the two central differences as real + i imaginary and Fourier transform. Bin d recovers the sum of signed slopes labelled d, up to finite-drive error. Opposite responses at one frequency can cancel. This costs 4N evaluations per channel, not a speed claim over autodiff. Labels are inputs, not a discovered geometry. The browser computes just the real parts at the assigned bins. The waterfalls shake the same head at 5, 11, 17 and 23 cycles over 256 samples, so the peaks have room. Height is how much a key moves the output and colour is which way. Where a peak sits is the lag we gave it and not a distance.
 
-The name comes from a physicist asking us to try X-ray absorption spectroscopy ideas on attention. This demo is a calibration example, not evidence of a lattice or a result on trained weights.
+The name comes from a physicist asking us to try X-ray absorption spectroscopy ideas on attention. This demo is a calibration example, not evidence of a lattice or a result on trained weights. For real weights, see [XAFS on the weights](https://github.com/raccoonery/xafs-on-weights).
 
 ## Who made it
 
